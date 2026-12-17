@@ -12,35 +12,31 @@ services:
             - internal_network
 
     database:
-        image: mysql
-        platform: linux/x86_64
-        command: --innodb-use-native-aio=${INNODB_USE_NATIVE_AIO:-1} --sql_mode=${SQL_MODE:-"ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"}
+        image: mysql:8.4
+        command:
+            - --innodb-use-native-aio=${INNODB_USE_NATIVE_AIO:-1}
+            - --sql_mode=${SQL_MODE:-ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION}
         environment:
-            MYSQL_ROOT_PASSWORD: secret
-            MYSQL_DATABASE: travel
-        ports:
-            - "33060:3306"
+            MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD}
+            MYSQL_DATABASE: ${DATABASE_NAME}
         volumes:
             - mysql_user:/var/lib/mysql:delegated
         networks:
             - internal_network
+
 
     phpmyadmin:
         image: phpmyadmin/phpmyadmin:5
         environment:
             PMA_HOST: database
         ports:
-            - "9002:80"
+            - "${PMA_HTTP_PORT:-9002}:80"
         depends_on:
             - database
         networks:
             - internal_network
-        volumes:
-            - db_admin_data:/var/www/html
 
 volumes:
-    db_admin_data:
-    mysql:
     mysql_user:
 
 networks:
